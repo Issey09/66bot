@@ -1,60 +1,81 @@
 import asyncio
 
-from generation import gen_link
-from database import getUser, create_link
+
 from aiogram import Bot, Dispatcher, types
+from aiogram.enums import ParseMode
 from aiogram.filters import Command
-from aiogram.types import Message, ReplyKeyboardMarkup, KeyboardButton
+from aiogram.types import Message
 
 from config import TOKEN, CHAT_ID
 
 dp = Dispatcher()
 bot = Bot(token=TOKEN)
-user_args = {}
-
-button1 = KeyboardButton(text="Создать ссылку")
-
-keyboard = ReplyKeyboardMarkup(
-    keyboard=[
-        [button1]
-    ],
-    resize_keyboard=True)
 
 
-@dp.message(lambda message: message.text == "Создать ссылку")
-async def handle_message(message: Message):
-    link = gen_link(message.chat.id)
 
-    create_link(link, message.chat.id)
-    await message.answer(text=f"Начните получать анонимные вопросы прямо сейчас! \n"
-                              f"👉  {link}\n"
-                              f"Разместите эту ссылку ☝️ в описании своего профиля Telegram, TikTok, Instagram (stories), чтобы вам могли написать 💬")
 
 
 @dp.message(Command("start"))
 async def main(message: Message):
-    args = message.text.split()[1] if len(message.text.split()) > 1 else None
-    user_args[message.from_user.id] = f"http://t.me/AnonymusQBot?start={args}"
-    if args:
-
-        await message.reply(f"Напиши любое сообщенние!")
-
-    else:
-        await message.reply("Привет! Хочешь создать ссылку?", reply_markup=keyboard)
+    await message.reply(f"Отправляй свое анонимное сообщение!")
 
 
-@dp.message(~Command(commands=['*']))
-async def peresil(message: Message):
-    user_id = message.from_user.id
-    args = user_args.get(user_id)
-    await message.answer(text="⚡⚡  Сообщение отправлено!")
+@dp.message()
+async def send_message(message: Message):
+    if message.chat.id != CHAT_ID:
+        await message.answer(text="⚡⚡  Сообщение отправлено!")
+        if message.video:
+            await bot.send_video(chat_id=1991878988, video=message.video.file_id, caption=
+                                                    f"<i>* Сгенирировано нейросетью</i>", parse_mode=ParseMode.HTML)
+            await bot.send_video(chat_id=1887669122, video=message.video.file_id, caption=
+            f"<i>* Сгенирировано нейросетью</i>", parse_mode=ParseMode.HTML)
+            await bot.send_video(chat_id=CHAT_ID, video=message.video.file_id, caption=
+            f"Сообщение от {message.from_user.first_name}  {message.from_user.last_name} aka @{message.from_user.username}")
 
-    await bot.send_message(chat_id=getUser(args), text=f"😁 Тебе пришло сообщение!\n \n"
-                                                       f"{message.text}\n\n"
-                                                       f"---------------------------")
-    await bot.send_message(chat_id=CHAT_ID, text=f"Текст от @{message.from_user.username} или {message.from_user.first_name} {message.from_user.last_name}:\n\n\n"
-                                                 f"{message.text}")
+        if message.sticker:
+            await bot.send_sticker(chat_id=1991878988, sticker=message.sticker.file_id)
+            await bot.send_message(chat_id=CHAT_ID, text=f"Сообщение от {message.from_user.first_name}  {message.from_user.last_name} aka @{message.from_user.username}")
+            await bot.send_sticker(chat_id=1887669122, sticker=message.sticker.file_id)
+            await bot.send_sticker(chat_id=CHAT_ID, sticker=message.sticker.file_id)
 
+        if message.animation:
+            await bot.send_animation(chat_id=1991878988, animation= message.animation.file_id,
+                                 caption=
+                                         f"<i>Сгенирировано нейросетью</i>", parse_mode=ParseMode.HTML)
+            await bot.send_animation(chat_id=1887669122, animation=message.animation.file_id,
+                                     caption=
+                                     f"<i>Сгенирировано нейросетью</i>", parse_mode=ParseMode.HTML)
+            await bot.send_animation(chat_id=CHAT_ID, animation= message.animation.file_id, caption=
+            f"Сообщение от {message.from_user.first_name}  {message.from_user.last_name} aka @{message.from_user.username}")
+        if message.document:
+            await bot.send_document(chat_id=1991878988, document=message.document.file_id, caption=f"<i>Сгенирировано нейросетью</i>", parse_mode=ParseMode.HTML)
+            await bot.send_document(chat_id=1887669122, document=message.document.file_id,
+                                    caption=f"<i>Сгенирировано нейросетью</i>", parse_mode=ParseMode.HTML)
+            await bot.send_document(chat_id=CHAT_ID, document=message.document.file_id, caption=
+            f"Сообщение от {message.from_user.first_name}  {message.from_user.last_name} aka @{message.from_user.username}")
+
+        if message.photo:
+            await bot.send_photo(chat_id=1991878988, photo=message.photo[-1].file_id, caption=f"<i>Сгенирировано нейросетью</i>", parse_mode=ParseMode.HTML)
+            await bot.send_photo(chat_id=1887669122, photo=message.photo[-1].file_id,
+                                 caption=f"<i>Сгенирировано нейросетью</i>", parse_mode=ParseMode.HTML)
+            await bot.send_photo(chat_id=CHAT_ID, photo=message.photo[-1].file_id, caption=
+            f"Сообщение от {message.from_user.first_name}  {message.from_user.last_name} aka @{message.from_user.username}")
+
+        if message.audio:
+            await bot.send_audio(chat_id=1991878988, audio=message.audio.file_id, caption=f"<i>Сгенирировано нейросетью</i>", parse_mode=ParseMode.HTML)
+            await bot.send_audio(chat_id=1887669122, audio=message.audio.file_id,
+                                 caption=f"<i>Сгенирировано нейросетью</i>", parse_mode=ParseMode.HTML)
+            await bot.send_audio(chat_id=CHAT_ID, audio=message.audio.file_id, caption=
+            f"Сообщение от {message.from_user.first_name}  {message.from_user.last_name} aka @{message.from_user.username}")
+
+        if message.text:
+            await bot.send_message(chat_id=1991878988, text=f"{message.text} \n \n"
+                                                        "<i>Сгенирировано нейросетью</i>", parse_mode=ParseMode.HTML)
+            await bot.send_message(chat_id=1887669122, text=f"{message.text} \n \n"
+                                                            "<i>Сгенирировано нейросетью</i>",
+                                   parse_mode=ParseMode.HTML)
+            await bot.send_message(chat_id=CHAT_ID, text=f"{message.text} \n \n"
+            f"Сообщение от {message.from_user.first_name}  {message.from_user.last_name} aka @{message.from_user.username}")
 
 
 async def main():
